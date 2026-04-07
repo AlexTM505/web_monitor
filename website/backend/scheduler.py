@@ -23,7 +23,11 @@ def check_all_hosts():
 
         print(f"Barlaýar: {host.host}")
 
-        result = checker.check_host(host.host)
+        result = checker.check_host(
+            host.host,
+            previous_open_ports=host.open_ports,
+            previous_dns_a=host.dns_a_records
+        )
 
         crud.update_host(db, host, result)
 
@@ -68,4 +72,3 @@ def stop_scheduler():
 #     "interval",
 #     minutes=5
 # )
-

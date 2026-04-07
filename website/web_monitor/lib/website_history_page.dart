@@ -82,14 +82,33 @@ Future<void> exportCSV() async {
 
   final headers = [
     "No.",
-    "  ",
     "Host",
-    "                  ",
+    "Owner/Team",
+    "Environment",
+    "Region",
+    "Criticality",
     "Ping",
     "SSL",
+    "SSL Issuer",
     "Valid From",
     "Valid Until",
+    "SSL Days Left",
+    "SSL Hostname Match",
+    "HTTP Status",
+    "HTTP Latency(ms)",
+    "HTTP URL",
+    "HTTP Redirect Count",
+    "DNS A",
+    "DNS AAAA",
+    "DNS MX",
+    "DNS NS",
+    "DNS TTL",
+    "DNS IP Changed",
     "Open Ports",
+    "Open Port Services",
+    "Open Port Banners",
+    "Port Diff Opened",
+    "Port Diff Closed",
     "Last Checked"
   ];
 
@@ -120,13 +139,34 @@ Future<void> exportCSV() async {
     }
 
     return [
-      (i + 1       ).toString(),
-      row['host'] ?? '             ',
+      (i + 1).toString(),
+      row['host'] ?? '',
+      row['owner_team'] ?? '',
+      row['environment'] ?? '',
+      row['region'] ?? '',
+      row['criticality'] ?? '',
       (row['ping'] ?? false) ? 'OK' : 'FAIL',
       (row['ssl_valid'] ?? false) ? 'VALID' : 'INVALID',
+      row['ssl_issuer'] ?? '',
       row['ssl_valid_from'] ?? '',
       row['ssl_valid_until'] ?? '',
+      (row['ssl_days_left'] ?? '').toString(),
+      (row['ssl_hostname_match'] ?? false) ? 'YES' : 'NO',
+      (row['http_status'] ?? '').toString(),
+      (row['http_latency_ms'] ?? '').toString(),
+      row['http_url_checked'] ?? '',
+      (row['http_redirect_count'] ?? '').toString(),
+      row['dns_a_records'] ?? '',
+      row['dns_aaaa_records'] ?? '',
+      row['dns_mx_records'] ?? '',
+      row['dns_ns_records'] ?? '',
+      (row['dns_ttl'] ?? '').toString(),
+      (row['dns_ip_changed'] ?? false) ? 'YES' : 'NO',
       openPorts,
+      row['open_port_services'] ?? '',
+      row['open_port_banners'] ?? '',
+      row['port_diff_opened'] ?? '',
+      row['port_diff_closed'] ?? '',
       row['last_checked'] ?? '',
     ].map((e) => csvEscape(e)).join(',');
   }).toList();
@@ -348,12 +388,32 @@ Spacer(),
                         columns: [
                           DataColumn(label: Text('No.')),
                           DataColumn(label: Text('Host')),
+                          DataColumn(label: Text('Owner/Team')),
+                          DataColumn(label: Text('Environment')),
+                          DataColumn(label: Text('Region')),
+                          DataColumn(label: Text('Criticality')),
                           DataColumn(label: Text('Ping')),
                           DataColumn(label: Text('SSL')),
                           DataColumn(label: Text('SSL ygtyýarly gurama')),
                           DataColumn(label: Text('SSL alan möhleti')),
                           DataColumn(label: Text('SSL dolýan möhleti')),
+                          DataColumn(label: Text('SSL galan gün')),
+                          DataColumn(label: Text('SSL hostname')),
+                          DataColumn(label: Text('HTTP status')),
+                          DataColumn(label: Text('HTTP latency(ms)')),
+                          DataColumn(label: Text('HTTP URL')),
+                          DataColumn(label: Text('Redirect sany')),
+                          DataColumn(label: Text('DNS A')),
+                          DataColumn(label: Text('DNS AAAA')),
+                          DataColumn(label: Text('DNS MX')),
+                          DataColumn(label: Text('DNS NS')),
+                          DataColumn(label: Text('DNS TTL')),
+                          DataColumn(label: Text('IP üýtgedimi')),
                           DataColumn(label: Text('Açyk Portlar')),
+                          DataColumn(label: Text('Port hyzmatlary')),
+                          DataColumn(label: Text('Port banner')),
+                          DataColumn(label: Text('Täze açylan port')),
+                          DataColumn(label: Text('Ýapylan port')),
                           DataColumn(label: Text('Soňky barlag geçirilen wagt')),
                         ],
                         source: HistoryDataSource(filteredHistory),
@@ -388,6 +448,8 @@ class HistoryDataSource extends DataTableSource {
     if (index >= history.length) return DataRow(cells: []);
     // if (index >= history.length) return null;
     final h = history[index];
+    bool asBool(dynamic value) => value == true;
+    String asText(dynamic value) => value == null ? "" : value.toString();
 
     // Open ports decoration
     List<Widget> portWidgets =
@@ -419,24 +481,66 @@ class HistoryDataSource extends DataTableSource {
     return DataRow(cells: [
       DataCell(Text('${index + 1}')), // Tertip No.
       DataCell(
-          Text(h['host'] ?? "", style: TextStyle(fontWeight: FontWeight.bold))),
-      DataCell(Icon(h['ping'] ? Icons.check_circle : Icons.cancel,
-          color: h['ping'] ? Colors.green : Colors.red)),
-      DataCell(Icon(h['ssl_valid'] ? Icons.check_circle : Icons.cancel,
-          color: h['ssl_valid'] ? Colors.green : Colors.red)),
+          Text(asText(h['host']), style: TextStyle(fontWeight: FontWeight.bold))),
+      DataCell(Text(asText(h['owner_team']))),
+      DataCell(Text(asText(h['environment']))),
+      DataCell(Text(asText(h['region']))),
+      DataCell(Text(asText(h['criticality']))),
+      DataCell(Icon(asBool(h['ping']) ? Icons.check_circle : Icons.cancel,
+          color: asBool(h['ping']) ? Colors.green : Colors.red)),
+      DataCell(Icon(asBool(h['ssl_valid']) ? Icons.check_circle : Icons.cancel,
+          color: asBool(h['ssl_valid']) ? Colors.green : Colors.red)),
       DataCell(
         Tooltip(
-          message: h['ssl_issuer'] ?? "",
+          message: asText(h['ssl_issuer']),
           child: Container(
               width: 200,
               child:
-                  Text(h['ssl_issuer'] ?? "", overflow: TextOverflow.ellipsis)),
+                  Text(asText(h['ssl_issuer']), overflow: TextOverflow.ellipsis)),
         ),
       ),
-      DataCell(Text(formatDate(h['ssl_valid_from'] ?? ""))),
-      DataCell(Text(formatDate(h['ssl_valid_until'] ?? ""))),
+      DataCell(Text(formatDate(asText(h['ssl_valid_from'])))),
+      DataCell(Text(formatDate(asText(h['ssl_valid_until'])))),
+      DataCell(Text(asText(h['ssl_days_left']))),
+      DataCell(Icon(
+          asBool(h['ssl_hostname_match']) ? Icons.check_circle : Icons.cancel,
+          color: asBool(h['ssl_hostname_match']) ? Colors.green : Colors.red)),
+      DataCell(Text(asText(h['http_status']))),
+      DataCell(Text(asText(h['http_latency_ms']))),
+      DataCell(SizedBox(
+          width: 220,
+          child: Text(asText(h['http_url_checked']),
+              overflow: TextOverflow.ellipsis))),
+      DataCell(Text(asText(h['http_redirect_count']))),
+      DataCell(SizedBox(
+          width: 180,
+          child: Text(asText(h['dns_a_records']), overflow: TextOverflow.ellipsis))),
+      DataCell(SizedBox(
+          width: 180,
+          child:
+              Text(asText(h['dns_aaaa_records']), overflow: TextOverflow.ellipsis))),
+      DataCell(SizedBox(
+          width: 180,
+          child: Text(asText(h['dns_mx_records']), overflow: TextOverflow.ellipsis))),
+      DataCell(SizedBox(
+          width: 180,
+          child: Text(asText(h['dns_ns_records']), overflow: TextOverflow.ellipsis))),
+      DataCell(Text(asText(h['dns_ttl']))),
+      DataCell(Icon(
+          asBool(h['dns_ip_changed']) ? Icons.warning_amber : Icons.check_circle,
+          color: asBool(h['dns_ip_changed']) ? Colors.orange : Colors.green)),
       DataCell(Wrap(children: portWidgets)),
-      DataCell(Text(formatDate(h['last_checked'] ?? ""))),
+      DataCell(SizedBox(
+          width: 220,
+          child:
+              Text(asText(h['open_port_services']), overflow: TextOverflow.ellipsis))),
+      DataCell(SizedBox(
+          width: 260,
+          child: Text(asText(h['open_port_banners']),
+              overflow: TextOverflow.ellipsis))),
+      DataCell(Text(asText(h['port_diff_opened']))),
+      DataCell(Text(asText(h['port_diff_closed']))),
+      DataCell(Text(formatDate(asText(h['last_checked'])))),
     ]);
   }
 
