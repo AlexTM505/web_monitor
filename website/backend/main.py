@@ -106,6 +106,17 @@ class UserBase(BaseModel):
 
 class HostCreate(BaseModel):
     host: str
+    owner_team: str | None = None
+    environment: str | None = None
+    region: str | None = None
+    criticality: str | None = None
+
+
+class HostMetadataUpdate(BaseModel):
+    owner_team: str | None = None
+    environment: str | None = None
+    region: str | None = None
+    criticality: str | None = None
 
 # =========================
 # Database session helper
@@ -148,11 +159,24 @@ def add_host(host_data: HostCreate):
         existing = db.query(models.WebHost).filter(models.WebHost.host == host_data.host).first()
         if existing:
             raise HTTPException(status_code=400, detail="Host already exists")
-        new_host = models.WebHost(host=host_data.host)
+        new_host = models.WebHost(
+            host=host_data.host,
+            owner_team=host_data.owner_team,
+            environment=host_data.environment,
+            region=host_data.region,
+            criticality=host_data.criticality
+        )
         db.add(new_host)
         db.commit()
         db.refresh(new_host)
-        return {"message": "Host added", "host": host_data.host}
+        return {
+            "message": "Host added",
+            "host": host_data.host,
+            "owner_team": host_data.owner_team,
+            "environment": host_data.environment,
+            "region": host_data.region,
+            "criticality": host_data.criticality
+        }
     finally:
         db.close()
 
@@ -166,6 +190,32 @@ def delete_host(host_id: int):
         db.delete(host)
         db.commit()
         return {"message": "Host deleted"}
+    finally:
+        db.close()
+
+
+@app.put("/hosts/{host_id}/metadata")
+def update_host_metadata(host_id: int, metadata: HostMetadataUpdate):
+    db = SessionLocal()
+    try:
+        host = db.query(models.WebHost).filter(models.WebHost.id == host_id).first()
+        if not host:
+            raise HTTPException(status_code=404, detail="Host not found")
+
+        host.owner_team = metadata.owner_team
+        host.environment = metadata.environment
+        host.region = metadata.region
+        host.criticality = metadata.criticality
+        db.commit()
+
+        return {
+            "message": "Host metadata updated",
+            "host_id": host_id,
+            "owner_team": host.owner_team,
+            "environment": host.environment,
+            "region": host.region,
+            "criticality": host.criticality
+        }
     finally:
         db.close()
 

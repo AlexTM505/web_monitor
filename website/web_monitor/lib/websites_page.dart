@@ -151,6 +151,10 @@ class _WebsitesPageState extends State<WebsitesPage> {
     return "${min.toString().padLeft(2, '0')}:${sec.toString().padLeft(2, '0')}";
   }
 
+  bool asBool(dynamic value) => value == true;
+
+  String asText(dynamic value) => value == null ? "" : value.toString();
+
   @override
   void dispose() {
     countdownTimer?.cancel();
@@ -230,49 +234,107 @@ Expanded(
     dividerThickness: 2, // Setir arasy çyzgy
     columns: [
       DataColumn(label: Text('Host')),
+      DataColumn(label: Text('Owner/Team')),
+      DataColumn(label: Text('Environment')),
+      DataColumn(label: Text('Region')),
+      DataColumn(label: Text('Criticality')),
       DataColumn(label: Text('Ping')),
       DataColumn(label: Text('SSL')),
       DataColumn(label: Text('SSL ygtyýarly gurama')),
       DataColumn(label: Text('SSL alan möhleti')),
       DataColumn(label: Text('SSL dolýan möhleti')),
+      DataColumn(label: Text('SSL galan gün')),
+      DataColumn(label: Text('SSL hostname')),
+      DataColumn(label: Text('HTTP status')),
+      DataColumn(label: Text('HTTP latency(ms)')),
+      DataColumn(label: Text('HTTP URL')),
+      DataColumn(label: Text('Redirect sany')),
+      DataColumn(label: Text('DNS A')),
+      DataColumn(label: Text('DNS AAAA')),
+      DataColumn(label: Text('DNS MX')),
+      DataColumn(label: Text('DNS NS')),
+      DataColumn(label: Text('DNS TTL')),
+      DataColumn(label: Text('IP üýtgedimi')),
       DataColumn(label: Text('Açyk Portlar')),
+      DataColumn(label: Text('Port hyzmatlary')),
+      DataColumn(label: Text('Port banner')),
+      DataColumn(label: Text('Täze açylan port')),
+      DataColumn(label: Text('Ýapylan port')),
       DataColumn(label: Text('Soňky barlag geçirilen wagt')),
     ],
     rows: hosts.map((host) {
+      final openPortsRaw = asText(host['open_ports']);
       return DataRow(
         cells: [
           DataCell(Text(
-    host['host'] ?? "",
+    asText(host['host']),
     style: TextStyle(
       fontWeight: FontWeight.bold,fontSize: 17,
     ),
   ),),
+          DataCell(Text(asText(host['owner_team']))),
+          DataCell(Text(asText(host['environment']))),
+          DataCell(Text(asText(host['region']))),
+          DataCell(Text(asText(host['criticality']))),
           DataCell(Icon(
-            host['ping'] ? Icons.check_circle : Icons.cancel,
-            color: host['ping'] ? Colors.green : Colors.red,
+            asBool(host['ping']) ? Icons.check_circle : Icons.cancel,
+            color: asBool(host['ping']) ? Colors.green : Colors.red,
           )),
           DataCell(Icon(
-            host['ssl_valid'] ? Icons.check_circle : Icons.cancel,
-            color: host['ssl_valid'] ? Colors.green : Colors.red,
+            asBool(host['ssl_valid']) ? Icons.check_circle : Icons.cancel,
+            color: asBool(host['ssl_valid']) ? Colors.green : Colors.red,
           )),
           DataCell(
             Tooltip(
-              message: host['ssl_issuer'] ?? "",
+              message: asText(host['ssl_issuer']),
               child: Container(
                 width: 200,
                 child: Text(
-                  host['ssl_issuer'] ?? "",
+                  asText(host['ssl_issuer']),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),
           ),
-          DataCell(Text(formatDate(host['ssl_valid_from'] ?? ""))),
-          DataCell(Text(formatDate(host['ssl_valid_until'] ?? ""))),
+          DataCell(Text(formatDate(asText(host['ssl_valid_from'])))),
+          DataCell(Text(formatDate(asText(host['ssl_valid_until'])))),
+          DataCell(Text(asText(host['ssl_days_left']))),
+          DataCell(Icon(
+            asBool(host['ssl_hostname_match']) ? Icons.check_circle : Icons.cancel,
+            color: asBool(host['ssl_hostname_match']) ? Colors.green : Colors.red,
+          )),
+          DataCell(Text(asText(host['http_status']))),
+          DataCell(Text(asText(host['http_latency_ms']))),
+          DataCell(SizedBox(
+            width: 220,
+            child: Text(asText(host['http_url_checked']), overflow: TextOverflow.ellipsis),
+          )),
+          DataCell(Text(asText(host['http_redirect_count']))),
+          DataCell(SizedBox(
+            width: 180,
+            child: Text(asText(host['dns_a_records']), overflow: TextOverflow.ellipsis),
+          )),
+          DataCell(SizedBox(
+            width: 180,
+            child: Text(asText(host['dns_aaaa_records']), overflow: TextOverflow.ellipsis),
+          )),
+          DataCell(SizedBox(
+            width: 180,
+            child: Text(asText(host['dns_mx_records']), overflow: TextOverflow.ellipsis),
+          )),
+          DataCell(SizedBox(
+            width: 180,
+            child: Text(asText(host['dns_ns_records']), overflow: TextOverflow.ellipsis),
+          )),
+          DataCell(Text(asText(host['dns_ttl']))),
+          DataCell(Icon(
+            asBool(host['dns_ip_changed']) ? Icons.warning_amber : Icons.check_circle,
+            color: asBool(host['dns_ip_changed']) ? Colors.orange : Colors.green,
+          )),
           DataCell(Wrap(
     spacing: 4,
     runSpacing: 4,
-    children: (host['open_ports'] ?? "").split(',').map<Widget>((portStr) {
+    children: openPortsRaw.isEmpty ? [] : openPortsRaw.split(',').map<Widget>((portStr) {
       int port = int.tryParse(portStr) ?? 0;
 
       // Port reňkini kesgitlemek
@@ -298,7 +360,17 @@ Expanded(
       );
     }).toList(),
   ),),
-          DataCell(Text(formatDate(host['last_checked'] ?? ""))),
+          DataCell(SizedBox(
+            width: 220,
+            child: Text(asText(host['open_port_services']), overflow: TextOverflow.ellipsis),
+          )),
+          DataCell(SizedBox(
+            width: 260,
+            child: Text(asText(host['open_port_banners']), overflow: TextOverflow.ellipsis),
+          )),
+          DataCell(Text(asText(host['port_diff_opened']))),
+          DataCell(Text(asText(host['port_diff_closed']))),
+          DataCell(Text(formatDate(asText(host['last_checked'])))),
         ],
       );
     }).toList(),
